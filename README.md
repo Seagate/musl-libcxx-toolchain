@@ -3,7 +3,7 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Seagate/musl-libcxx-toolchain/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Seagate/musl-libcxx-toolchain)
 [![OpenSSF Best Practices](https://www.bestpractices.coreinfrastructure.org/projects/XXXX/badge)](https://www.bestpractices.coreinfrastructure.org/projects/XXXX)
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 A comprehensive, GPL-free cross-compilation toolchain supporting 15 architectures with C and C++ support.
 
