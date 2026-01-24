@@ -1,0 +1,31 @@
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.orig
+
+# Python cache (if you ever run small helper scripts)
+__pycache__/
+*.pyc
+
+# Node/Yarn (in case you add docs tooling later)
+node_modules/
+.yarn/
+
+# Local archives & artifacts
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.xz
+*.bz2
+
+# Docker-related
+*.log
+# If you ever export build outputs to working dir:
+opt/
+toolchains/
+sysroots/
+

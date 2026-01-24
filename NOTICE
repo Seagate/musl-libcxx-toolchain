@@ -1,0 +1,38 @@
+musl-libcxx-toolchain
+Copyright 2026 Seagate Technology LLC
+
+This product includes software developed at Seagate Technology LLC.
+
+This product includes the following third-party components:
+
+================================================================================
+
+musl libc (version 1.2.5)
+Copyright © 2005-2020 Rich Felker, et al.
+Licensed under the MIT License
+Source: https://musl.libc.org/
+Included in: Distributed sysroot libraries
+
+================================================================================
+
+LLVM Project (version 19.1.0)
+Copyright (c) 2003-2024 University of Illinois at Urbana-Champaign
+Licensed under the Apache License 2.0 with LLVM Exceptions
+Source: https://llvm.org/
+Components included:
+  - Clang compiler
+  - LLD linker
+  - compiler-rt runtime libraries
+  - libc++ (C++ Standard Library)
+  - libc++abi (C++ ABI Library)
+  - libunwind (Stack Unwinding Library)
+
+See THIRD_PARTY_NOTICES/ directory for complete license texts.
+
+================================================================================
+
+This software is distributed under the Apache License 2.0.
+See LICENSE file for details.
+
+Third-party software included with this distribution is provided under
+their respective licenses as detailed in the THIRD_PARTY_NOTICES/ directory.

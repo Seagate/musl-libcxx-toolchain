@@ -1,0 +1,118 @@
+name: Architecture Support Request
+description: Request support for a new target architecture
+title: "[ARCH] Add support for "
+labels: ["enhancement", "architecture"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Request a new architecture to be added to the toolchain.
+
+  - type: input
+    id: architecture
+    attributes:
+      label: Architecture Name
+      description: What architecture do you want to add?
+      placeholder: e.g., loongarch64, m68k, sh4
+    validations:
+      required: true
+
+  - type: dropdown
+    id: endianness
+    attributes:
+      label: Endianness
+      options:
+        - Little-endian
+        - Big-endian
+        - Bi-endian (configurable)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: float
+    attributes:
+      label: Floating Point
+      description: What floating-point ABI is used?
+      options:
+        - Hard float
+        - Soft float
+        - Both (variants needed)
+    validations:
+      required: true
+
+  - type: textarea
+    id: triple
+    attributes:
+      label: Target Triple
+      description: Expected LLVM target triple(s)
+      placeholder: e.g., loongarch64-unknown-linux-musl
+    validations:
+      required: true
+
+  - type: textarea
+    id: llvm-support
+    attributes:
+      label: LLVM Support
+      description: Confirm LLVM supports this architecture
+      placeholder: |
+        - LLVM version: 19+
+        - Backend exists: Yes/No
+        - Documentation: URL
+    validations:
+      required: true
+
+  - type: textarea
+    id: musl-support
+    attributes:
+      label: musl libc Support
+      description: Confirm musl supports this architecture
+      placeholder: |
+        - musl version: 1.2.5
+        - Architecture port exists: Yes/No
+        - Documentation: URL
+    validations:
+      required: true
+
+  - type: textarea
+    id: compiler-rt
+    attributes:
+      label: compiler-rt Builtins
+      description: Confirm compiler-rt has builtins for this architecture
+      placeholder: |
+        - Builtins available: Yes/No
+        - Source: lib/builtins/<arch>/
+        - Notes: Any known issues?
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case
+      description: Why do you need this architecture?
+      placeholder: Describe your use case and target hardware
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Target Hardware
+      description: What hardware will use this toolchain?
+      placeholder: e.g., Loongson 3A5000, specific embedded boards
+
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Verification Checklist
+      options:
+        - label: LLVM 19+ supports this architecture
+          required: true
+        - label: musl libc supports this architecture
+          required: true
+        - label: compiler-rt has builtins for this architecture
+          required: true
+        - label: I can help test the implementation
+          required: false

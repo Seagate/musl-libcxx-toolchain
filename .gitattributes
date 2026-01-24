@@ -1,0 +1,25 @@
+
+# Normalize all text files to LF
+* text=auto eol=lf
+
+# Treat these as binary
+*.zip binary
+*.tar.gz binary
+*.tgz binary
+*.xz binary
+*.bz2 binary
+
+# Scripts & Dockerfile are text (explicit for clarity)
+*.sh text eol=lf
+Dockerfile text eol=lf
+
+# Prevent build outputs from being included in 'git archive'
+# (uncomment if you use 'git archive')
+# /opt/sysroots/** export-ignore
+# /toolchains/** export-ignore
+
+# Keep line endings correct for templates
+templates/** text eol=lf
+
+# Make GitHub Linguist classify .sh correctly
+*.sh linguist-language=Shell
