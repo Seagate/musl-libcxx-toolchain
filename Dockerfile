@@ -171,8 +171,8 @@ LABEL org.opencontainers.image.title="musl-libcxx-toolchain" \
       security.architectures="x86_64,i686,aarch64,armv6,armv6hf,armv7,armv7hf,riscv64,powerpc,powerpc64,powerpc64le,mips,mipsel,mips64,mips64el"
 
 # Install compiler wrapper scripts and test scripts for easy usage
-COPY scripts/musl-clang scripts/musl-clang++ tests/test-hello-world.sh tests/test-all-archs.sh README.md /usr/local/bin/
-RUN chmod +x /usr/local/bin/musl-clang /usr/local/bin/musl-clang++ /usr/local/bin/test-hello-world.sh /usr/local/bin/test-all-archs.sh
+COPY scripts/musl-clang scripts/musl-clang++ tests/test-gpl-free.sh tests/test-hello-world.sh tests/test-all-archs.sh README.md /usr/local/bin/
+RUN chmod +x /usr/local/bin/musl-clang /usr/local/bin/musl-clang++ /usr/local/bin/test-gpl-free.sh /usr/local/bin/test-hello-world.sh /usr/local/bin/test-all-archs.sh
 
 # Create non-root user for security
 RUN useradd -m -u 1000 -s /bin/bash builder && \
