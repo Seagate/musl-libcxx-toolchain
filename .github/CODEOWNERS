@@ -1,0 +1,32 @@
+# CODEOWNERS file for musl-libcxx-toolchain
+#
+# These owners will be automatically requested for review when someone
+# opens a pull request that modifies code in the specified paths.
+#
+# More info: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything in the repo
+*                                   @Seagate/core-tools-team
+
+# Critical security and build files require extra scrutiny
+/.github/workflows/                 @Seagate/core-tools-team
+/Dockerfile                         @Seagate/core-tools-team
+/build-all.sh                       @Seagate/core-tools-team
+SECURITY.md                         @Seagate/core-tools-team
+LICENSE                             @Seagate/core-tools-team
+NOTICE                              @Seagate/core-tools-team
+
+# Third-party license files (should rarely change)
+/THIRD_PARTY_NOTICES/               @Seagate/core-tools-team
+
+# Scripts that control the build process
+/scripts/                           @Seagate/core-tools-team
+
+# Test files (can be more permissive if you have contributors)
+/tests/                             @Seagate/core-tools-team
+
+# Documentation (can be owned by technical writers or broader team)
+*.md                                @Seagate/core-tools-team
+
+# GitHub configuration
+/.github/                           @Seagate/core-tools-team
