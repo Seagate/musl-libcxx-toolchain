@@ -3,10 +3,10 @@ name: OpenSSF Scorecard
 on:
   branch_protection_rule:
   schedule:
-    # Run weekly on Monday at 00:00 UTC
-    - cron: '0 0 * * 1'
+    # Run weekly on Monday at 17:32 UTC
+    - cron: '32 17 * * 1'
   push:
-    branches: [ main ]
+    branches: [ "master" ]
   workflow_dispatch:
 
 permissions: read-all
@@ -14,7 +14,9 @@ permissions: read-all
 jobs:
   scorecard:
     name: Scorecard Analysis
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    # Only publish results from default branch
+    if: github.event.repository.default_branch == github.ref_name || github.event_name == 'pull_request'
     permissions:
       security-events: write
       id-token: write
@@ -22,18 +24,13 @@ jobs:
       actions: read
 
     steps:
-      - name: Harden Runner
-        uses: step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-
       - name: Checkout code
         uses: actions/checkout@v6
         with:
           persist-credentials: false
 
       - name: Run OpenSSF Scorecard
-        uses: ossf/scorecard-action@v2
+        uses: ossf/scorecard-action@4eaacf0543bb3f2c246792bd56e8cdeffafb205a # v2.4.3
         with:
           results_file: scorecard-results.sarif
           results_format: sarif
