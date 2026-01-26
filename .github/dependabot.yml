@@ -28,3 +28,8 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       include: "scope"
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: daily
