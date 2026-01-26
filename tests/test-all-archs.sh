@@ -69,8 +69,13 @@ test_architecture() {
             -rtlib=compiler-rt \
             --unwindlib=none \
             -static \
+            -nostartfiles \
+            "$sysroot/usr/lib/crt1.o" \
+            "$sysroot/usr/lib/crti.o" \
             /tmp/test.c \
-            -o "/tmp/test_c_${triple}" 2>/dev/null; then
+            -o "/tmp/test_c_${triple}" \
+            "$sysroot/usr/lib/crtn.o" \
+            -lc 2>&1; then
         echo "  ✅ C compilation: PASS"
         PASSED_TESTS=$((PASSED_TESTS + 1))
     else
@@ -82,12 +87,21 @@ test_architecture() {
     TOTAL_TESTS=$((TOTAL_TESTS + 1))
     if clang++ --target="$triple" \
                --sysroot="$sysroot" \
+               -stdlib=libc++ \
                -fuse-ld=lld \
                -rtlib=compiler-rt \
-               -stdlib=libc++ \
+               --unwindlib=none \
                -static \
+               -nostartfiles \
+               "$sysroot/usr/lib/crt1.o" \
+               "$sysroot/usr/lib/crti.o" \
                /tmp/test.cpp \
-               -o "/tmp/test_cpp_${triple}" 2>/dev/null; then
+               -o "/tmp/test_cpp_${triple}" \
+               "$sysroot/usr/lib/crtn.o" \
+               -lc++ -lc++abi -lc \
+               -Wl,--start-group \
+               $(clang --target="$triple" -rtlib=compiler-rt --print-libgcc-file-name) \
+               -Wl,--end-group 2>&1; then
         echo "  ✅ C++ compilation: PASS"
         PASSED_TESTS=$((PASSED_TESTS + 1))
     else

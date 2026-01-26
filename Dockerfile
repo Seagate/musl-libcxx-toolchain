@@ -135,6 +135,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     lld-19 \
     llvm-19 \
     qemu-user-static \
+    file \
     && rm -rf /var/lib/apt/lists/*
 
 # Register version-suffixed tools to unsuffixed names (minimal set for runtime)
