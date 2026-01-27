@@ -237,7 +237,9 @@ jobs:
             *) echo "Unknown arch: ${{ matrix.arch }}"; exit 1 ;;
           esac
 
-          docker run --rm -v $(pwd)/examples:/examples:ro -v $(pwd):/output \
+          # Compile inside container to /tmp, then copy out
+          docker run --rm --name build-${{ matrix.arch }} \
+            -v $(pwd)/examples:/examples:ro \
             ${{ env.IMAGE_NAME }}:test \
             bash -c "SYSROOT=/opt/sysroots/${TRIPLE} && \
                      clang --target=${TRIPLE} \
@@ -250,9 +252,9 @@ jobs:
                      \$SYSROOT/usr/lib/crt1.o \
                      \$SYSROOT/usr/lib/crti.o \
                      /examples/hello-c/hello.c \
-                     -o /output/hello-${{ matrix.arch }} \
+                     -o /tmp/hello-${{ matrix.arch }} \
                      \$SYSROOT/usr/lib/crtn.o \
-                     -lc"
+                     -lc && cat /tmp/hello-${{ matrix.arch }}" > hello-${{ matrix.arch }}
 
       - name: Upload compiled binaries
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
