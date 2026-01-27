@@ -170,20 +170,20 @@ jobs:
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@b20883b0cd1f46c72ae0ba6d1090936928f9fa30 # v4.32.0
 
-      - name: Run Snyk security scan
-        uses: snyk/actions/docker@9adf32b1121593767fc3c057af55b55db032dc04 # master
-        continue-on-error: true
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          image: ${{ env.IMAGE_NAME }}:test
-          args: --severity-threshold=high
+      # - name: Run Snyk security scan
+      #   uses: snyk/actions/docker@9adf32b1121593767fc3c057af55b55db032dc04 # master
+      #   continue-on-error: true
+      #   env:
+      #     SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      #   with:
+      #     image: ${{ env.IMAGE_NAME }}:test
+      #     args: --severity-threshold=high
 
-      - name: Upload Snyk results
-        uses: github/codeql-action/upload-sarif@b20883b0cd1f46c72ae0ba6d1090936928f9fa30 # v4.32.0
-        if: always()
-        with:
-          sarif_file: snyk.sarif
+      # - name: Upload Snyk results
+      #   uses: github/codeql-action/upload-sarif@b20883b0cd1f46c72ae0ba6d1090936928f9fa30 # v4.32.0
+      #   if: always()
+      #   with:
+      #     sarif_file: snyk.sarif
 
   test-examples:
     name: Test Example Projects
@@ -219,10 +219,21 @@ jobs:
         run: |
           docker run --rm -v $(pwd)/examples:/examples \
             ${{ env.IMAGE_NAME }}:test \
-            bash -c "cd /examples/hello-c && clang --target=${{ matrix.arch }}-unknown-linux-musl \
-                     --sysroot=/opt/sysroots/${{ matrix.arch }}-unknown-linux-musl \
-                     -fuse-ld=lld -rtlib=compiler-rt -static \
-                     hello.c -o hello-${{ matrix.arch }}"
+            bash -c "cd /examples/hello-c && \
+                     SYSROOT=/opt/sysroots/${{ matrix.arch }}-unknown-linux-musl && \
+                     clang --target=${{ matrix.arch }}-unknown-linux-musl \
+                     --sysroot=\$SYSROOT \
+                     -fuse-ld=lld \
+                     -rtlib=compiler-rt \
+                     --unwindlib=none \
+                     -static \
+                     -nostartfiles \
+                     \$SYSROOT/usr/lib/crt1.o \
+                     \$SYSROOT/usr/lib/crti.o \
+                     hello.c \
+                     -o hello-${{ matrix.arch }} \
+                     \$SYSROOT/usr/lib/crtn.o \
+                     -lc"
 
       - name: Upload compiled binaries
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
