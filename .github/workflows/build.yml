@@ -217,11 +217,30 @@ jobs:
 
       - name: Test ${{ matrix.arch }} compilation
         run: |
-          docker run --rm -v $(pwd)/examples:/examples \
+          # Map short arch names to full triples (matching build-all.sh)
+          case "${{ matrix.arch }}" in
+            x86_64) TRIPLE="x86_64-unknown-linux-musl" ;;
+            i686) TRIPLE="i686-unknown-linux-musl" ;;
+            aarch64) TRIPLE="aarch64-unknown-linux-musl" ;;
+            armv6) TRIPLE="armv6-unknown-linux-musleabi" ;;
+            armv6hf) TRIPLE="armv6-unknown-linux-musleabihf" ;;
+            armv7) TRIPLE="armv7-unknown-linux-musleabi" ;;
+            armv7hf) TRIPLE="armv7-unknown-linux-musleabihf" ;;
+            riscv64) TRIPLE="riscv64-unknown-linux-musl" ;;
+            powerpc) TRIPLE="powerpc-unknown-linux-musl" ;;
+            powerpc64) TRIPLE="powerpc64-unknown-linux-musl" ;;
+            powerpc64le) TRIPLE="powerpc64le-unknown-linux-musl" ;;
+            mips) TRIPLE="mips-unknown-linux-musl" ;;
+            mipsel) TRIPLE="mipsel-unknown-linux-musl" ;;
+            mips64) TRIPLE="mips64-unknown-linux-musl" ;;
+            mips64el) TRIPLE="mips64el-unknown-linux-musl" ;;
+            *) echo "Unknown arch: ${{ matrix.arch }}"; exit 1 ;;
+          esac
+
+          docker run --rm -v $(pwd)/examples:/examples:ro -v $(pwd):/output \
             ${{ env.IMAGE_NAME }}:test \
-            bash -c "cd /examples/hello-c && \
-                     SYSROOT=/opt/sysroots/${{ matrix.arch }}-unknown-linux-musl && \
-                     clang --target=${{ matrix.arch }}-unknown-linux-musl \
+            bash -c "SYSROOT=/opt/sysroots/${TRIPLE} && \
+                     clang --target=${TRIPLE} \
                      --sysroot=\$SYSROOT \
                      -fuse-ld=lld \
                      -rtlib=compiler-rt \
@@ -230,8 +249,8 @@ jobs:
                      -nostartfiles \
                      \$SYSROOT/usr/lib/crt1.o \
                      \$SYSROOT/usr/lib/crti.o \
-                     hello.c \
-                     -o hello-${{ matrix.arch }} \
+                     /examples/hello-c/hello.c \
+                     -o /output/hello-${{ matrix.arch }} \
                      \$SYSROOT/usr/lib/crtn.o \
                      -lc"
 
@@ -239,5 +258,5 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: example-binary-${{ matrix.arch }}
-          path: examples/hello-c/hello-${{ matrix.arch }}
+          path: hello-${{ matrix.arch }}
           retention-days: 7
