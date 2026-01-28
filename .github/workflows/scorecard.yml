@@ -15,8 +15,8 @@ jobs:
   scorecard:
     name: Scorecard Analysis
     runs-on: ubuntu-latest
-    # Only publish results from default branch
-    if: github.event.repository.default_branch == github.ref_name || github.event_name == 'pull_request'
+    # Only run on default branch
+    if: github.event.repository.default_branch == github.ref_name
     permissions:
       security-events: write
       id-token: write
