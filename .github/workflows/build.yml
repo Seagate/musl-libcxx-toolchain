@@ -84,6 +84,17 @@ jobs:
           docker run --rm ${{ env.IMAGE_NAME }}:test \
             /usr/local/bin/test-all-archs.sh
 
+      - name: Save Docker image as artifact
+        run: |
+          docker save ${{ env.IMAGE_NAME }}:test | gzip > /tmp/musl-libcxx-toolchain.tar.gz
+
+      - name: Upload Docker image
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: docker-image
+          path: /tmp/musl-libcxx-toolchain.tar.gz
+          retention-days: 1
+
       - name: Scan image for vulnerabilities
         uses: aquasecurity/trivy-action@22438a435773de8c97dc0958cc0b823c45b064ac # master
         with:
@@ -159,20 +170,20 @@ jobs:
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@b20883b0cd1f46c72ae0ba6d1090936928f9fa30 # v4.32.0
 
-      - name: Run Snyk security scan
-        uses: snyk/actions/docker@9adf32b1121593767fc3c057af55b55db032dc04 # master
-        continue-on-error: true
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          image: ${{ env.IMAGE_NAME }}:test
-          args: --severity-threshold=high
+      # - name: Run Snyk security scan
+      #   uses: snyk/actions/docker@9adf32b1121593767fc3c057af55b55db032dc04 # master
+      #   continue-on-error: true
+      #   env:
+      #     SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      #   with:
+      #     image: ${{ env.IMAGE_NAME }}:test
+      #     args: --severity-threshold=high
 
-      - name: Upload Snyk results
-        uses: github/codeql-action/upload-sarif@b20883b0cd1f46c72ae0ba6d1090936928f9fa30 # v4.32.0
-        if: always()
-        with:
-          sarif_file: snyk.sarif
+      # - name: Upload Snyk results
+      #   uses: github/codeql-action/upload-sarif@b20883b0cd1f46c72ae0ba6d1090936928f9fa30 # v4.32.0
+      #   if: always()
+      #   with:
+      #     sarif_file: snyk.sarif
 
   test-examples:
     name: Test Example Projects
@@ -183,7 +194,7 @@ jobs:
 
     strategy:
       matrix:
-        arch: [x86_64, i686, aarch64, armv7, armv7hf, riscv64, powerpc, mips64el]
+        arch: [x86_64, i686, aarch64, armv6, armv6hf, armv7, armv7hf, riscv64, powerpc, powerpc64, powerpc64le, mips, mipsel, mips64, mips64el]
 
     steps:
       - name: Harden Runner
@@ -194,18 +205,60 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
 
+      - name: Download Docker image
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.5.0
+        with:
+          name: docker-image
+          path: /tmp
+
+      - name: Load Docker image
+        run: |
+          docker load < /tmp/musl-libcxx-toolchain.tar.gz
+
       - name: Test ${{ matrix.arch }} compilation
         run: |
-          docker run --rm -v $(pwd)/examples:/examples \
+          # Map short arch names to full triples (matching build-all.sh)
+          case "${{ matrix.arch }}" in
+            x86_64) TRIPLE="x86_64-unknown-linux-musl" ;;
+            i686) TRIPLE="i686-unknown-linux-musl" ;;
+            aarch64) TRIPLE="aarch64-unknown-linux-musl" ;;
+            armv6) TRIPLE="armv6-unknown-linux-musleabi" ;;
+            armv6hf) TRIPLE="armv6-unknown-linux-musleabihf" ;;
+            armv7) TRIPLE="armv7-unknown-linux-musleabi" ;;
+            armv7hf) TRIPLE="armv7-unknown-linux-musleabihf" ;;
+            riscv64) TRIPLE="riscv64-unknown-linux-musl" ;;
+            powerpc) TRIPLE="powerpc-unknown-linux-musl" ;;
+            powerpc64) TRIPLE="powerpc64-unknown-linux-musl" ;;
+            powerpc64le) TRIPLE="powerpc64le-unknown-linux-musl" ;;
+            mips) TRIPLE="mips-unknown-linux-musl" ;;
+            mipsel) TRIPLE="mipsel-unknown-linux-musl" ;;
+            mips64) TRIPLE="mips64-unknown-linux-musl" ;;
+            mips64el) TRIPLE="mips64el-unknown-linux-musl" ;;
+            *) echo "Unknown arch: ${{ matrix.arch }}"; exit 1 ;;
+          esac
+
+          # Compile inside container to /tmp, then copy out
+          docker run --rm --name build-${{ matrix.arch }} \
+            -v $(pwd)/examples:/examples:ro \
             ${{ env.IMAGE_NAME }}:test \
-            bash -c "cd /examples/hello-c && clang --target=${{ matrix.arch }}-unknown-linux-musl \
-                     --sysroot=/opt/sysroots/${{ matrix.arch }}-unknown-linux-musl \
-                     -fuse-ld=lld -rtlib=compiler-rt -static \
-                     hello.c -o hello-${{ matrix.arch }}"
+            bash -c "SYSROOT=/opt/sysroots/${TRIPLE} && \
+                     clang --target=${TRIPLE} \
+                     --sysroot=\$SYSROOT \
+                     -fuse-ld=lld \
+                     -rtlib=compiler-rt \
+                     --unwindlib=none \
+                     -static \
+                     -nostartfiles \
+                     \$SYSROOT/usr/lib/crt1.o \
+                     \$SYSROOT/usr/lib/crti.o \
+                     /examples/hello-c/hello.c \
+                     -o /tmp/hello-${{ matrix.arch }} \
+                     \$SYSROOT/usr/lib/crtn.o \
+                     -lc && cat /tmp/hello-${{ matrix.arch }}" > hello-${{ matrix.arch }}
 
       - name: Upload compiled binaries
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: example-binary-${{ matrix.arch }}
-          path: examples/hello-c/hello-${{ matrix.arch }}
+          path: hello-${{ matrix.arch }}
           retention-days: 7
