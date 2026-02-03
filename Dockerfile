@@ -5,7 +5,7 @@
 # ============================================================================
 # Stage 1: Builder - Contains all build tools and performs compilation
 # ============================================================================
-FROM debian:bookworm@sha256:23f8d499dcf5559a92ef814c309d747268420cf5e5e60f067f495d509f0aeb93 AS builder
+FROM debian:bookworm@sha256:34e7f0ae7c10a61bfbef6e1b2ed205d9b47bb12e90c50696f729a5c7a01cf1f2 AS builder
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG MUSL_VERSION=1.2.5
@@ -122,7 +122,7 @@ RUN chmod +x /usr/local/bin/test-gpl-free.sh && \
 # ============================================================================
 # Stage 2: Runtime - Minimal image with only the compiled toolchain
 # ============================================================================
-FROM debian:bookworm-slim@sha256:56ff6d36d4eb3db13a741b342ec466f121480b5edded42e4b7ee850ce7a418ee AS runtime
+FROM debian:bookworm-slim@sha256:98f4b71de414932439ac6ac690d7060df1f27161073c5036a7553723881bffbe AS runtime
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG VERSION=1.0.0
